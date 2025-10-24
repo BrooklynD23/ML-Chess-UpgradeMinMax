@@ -1,0 +1,27 @@
+# Core dependencies
+torch>=2.0.0
+torchvision>=0.15.0
+python-chess>=1.9.4
+numpy>=1.24.0
+pandas>=2.0.0
+
+# API
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+pydantic>=2.0.0
+
+# Training and monitoring
+tensorboard>=2.14.0
+tqdm>=4.66.0
+
+# Utilities
+ipywidgets>=8.1.0
+ipython>=8.12.0
+
+# Optional: For Kaggle dataset download
+kaggle>=1.5.16
+
+# Development
+pytest>=7.4.0
+black>=23.0.0
+isort>=5.12.0
