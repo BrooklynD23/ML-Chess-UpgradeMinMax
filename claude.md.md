@@ -1,4 +1,20 @@
 # Chess Machine Learning Implementation Guide
+\n+> Implementation status (repo-specific)
+\n+- A working GUI app exists at `chess_app_standalone.py` with minimax search and ML-backed evaluation. It highlights legal moves, color-codes sides (blue = you, red = opponent), and supports adjustable AI Depth (plies).
+- A FastAPI service exists at `src/api/app.py` with endpoints for evaluation and best-move suggestions. It auto-loads a model from `models/production/chess_evaluator.pt` if present, otherwise creates a fresh untrained model for demo.
+- The inference engine (`src/ml/inference/engine.py`) explicitly uses `torch.load(..., weights_only=False)` to be compatible with PyTorch 2.6’s default change.
+- Training pipeline is in `scripts/train_model.py` and `src/ml/training/trainer.py`. Best checkpoints are exported to `models/production/chess_evaluator.pt` by the trainer.
+- Large model artifacts are intentionally not committed to the repo. Place your trained file at `models/production/chess_evaluator.pt`.
+\n+Quick run:
+\n+```bash
+pip install -r requirements.txt
+python chess_app_standalone.py              # GUI
+# or
+python -m uvicorn src.api.app:app --reload  # API at http://127.0.0.1:8000/docs
+```
+\n+AI Depth meaning:
+- Depth is the number of plies (half-moves) the minimax tree explores. Higher = stronger, slower. Depth 3–4 is a good balance.
+\n+---
 ## For Google Machine Learning Engineer
 
 ---

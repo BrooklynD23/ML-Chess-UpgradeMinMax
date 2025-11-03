@@ -37,25 +37,30 @@ A sophisticated machine learning-powered chess evaluation engine that transforms
 
 ## ⚡ Quick Start
 
-### One-Command Setup
+### Windows (recommended)
 
 ```bash
-# Clone the repository
-git clone <repository-url>
+# Clone
+git clone https://github.com/BrooklynD23/ML-Chess-UpgradeMinMax.git
 cd ML-Chess-UpgradeMinMax
 
-# Run the setup script
-./scripts/run_all.sh
+# Create/activate venv
+python -m venv venv
+venv\Scripts\activate
+
+# Install deps
+pip install -r requirements.txt
+
+# Run GUI app (uses ML model if present)
+python chess_app_standalone.py
+
+# Or run API
+python -m uvicorn src.api.app:app --reload
 ```
 
-This will:
-1. Set up Python virtual environment
-2. Install all dependencies
-3. Create sample dataset
-4. Train a basic model (or use existing)
-5. Start the API server
-
-Access the API at `http://localhost:8000` and docs at `http://localhost:8000/docs`
+Notes:
+- Model files are not committed to the repo. Place your trained checkpoint at `models/production/chess_evaluator.pt` for ML-powered play. Otherwise the app falls back to the built‑in heuristic.
+- If you're on PyTorch 2.6+, we explicitly load with `weights_only=False` internally.
 
 ### Using the Jupyter Notebook
 
@@ -107,7 +112,21 @@ docker-compose up -d
 
 ## 📖 Usage
 
-### 1. Python API
+### 1. GUI Chess App
+
+```bash
+python chess_app_standalone.py
+```
+
+Behavior:
+- Uses your trained model at `models/production/chess_evaluator.pt` if found; otherwise falls back to heuristic evaluation.
+- After each of your moves, the AI replies using minimax search with ML evaluation.
+- UI extras:
+  - Select a piece to highlight its legal destination squares.
+  - Your pieces are rendered in blue; opponent pieces in red.
+  - AI Depth control adjusts search depth (plies). Depth 3–4 is a good balance.
+
+### 2. Python API
 
 ```python
 from src.ml.inference.engine import ChessInferenceEngine
@@ -128,7 +147,7 @@ for move, eval in suggestions:
     print(f"{board.san(move)}: {eval:.1f}")
 ```
 
-### 2. REST API
+### 3. REST API
 
 Start the server:
 
@@ -150,7 +169,7 @@ curl -X POST "http://localhost:8000/api/best_move" \
   -d '{"fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1", "top_k": 3}'
 ```
 
-### 3. Interactive Notebook
+### 4. Interactive Notebook
 
 Open `Chess_Minimax.ipynb` and run the cells for:
 - Visual chess board with drag-and-drop
@@ -189,7 +208,7 @@ python scripts/train_model.py \
   --max-samples 100000
 ```
 
-### Using Real Data
+### Using Kaggle Chess Evaluations Dataset
 
 For better results, use real chess game data:
 
@@ -347,16 +366,23 @@ pytest tests/
 
 ### Kaggle Credentials (Git-safe)
 
-```bash {"username":"brooklynd23","key":"0ea47e8fdcfe7dbe5e59533ea8b727b3"}
-# Place your Kaggle API key here (git-ignored):
-#   ./.kaggle/kaggle.json
-# Or in your user profile:
+```bash
+# Place your Kaggle API key (never commit this):
+#   Project-local: ./.kaggle/kaggle.json (git-ignored)
 #   Windows: %USERPROFILE%\.kaggle\kaggle.json
 #   Linux/Mac: ~/.kaggle/kaggle.json
 
 # The download script will auto-detect a project-local .kaggle/kaggle.json
 # and set KAGGLE_CONFIG_DIR accordingly.
 ```
+
+### Troubleshooting
+
+- PyTorch 2.6 `weights_only` error when loading model:
+  - This project explicitly calls `torch.load(..., weights_only=False)` in `src/ml/inference/engine.py`.
+  - Ensure your checkpoint file was saved by this repo’s trainer (it stores config and state dict).
+- GUI background color error on Windows Tk:
+  - We use `tk.Button` (not `ttk.Button`) for the board squares to support runtime `background` changes.
 
 ### Code Formatting
 
