@@ -195,6 +195,13 @@ For better results, use real chess game data:
 
 ```bash
 # Download from Kaggle (requires Kaggle API setup)
+# Option A: Use user profile credentials (~/.kaggle/kaggle.json on Linux/Mac, %USERPROFILE%/.kaggle on Windows)
+python scripts/download_dataset.py \
+  --kaggle-dataset "ronakbadhe/chess-evaluations" \
+  --output-dir data/
+
+# Option B: Place project-local credentials at ./.kaggle/kaggle.json (git-ignored)
+# The script will automatically use it via KAGGLE_CONFIG_DIR
 python scripts/download_dataset.py \
   --kaggle-dataset "ronakbadhe/chess-evaluations" \
   --output-dir data/
@@ -336,6 +343,19 @@ pip install pytest
 
 # Run tests
 pytest tests/
+```
+
+### Kaggle Credentials (Git-safe)
+
+```bash {"username":"brooklynd23","key":"0ea47e8fdcfe7dbe5e59533ea8b727b3"}
+# Place your Kaggle API key here (git-ignored):
+#   ./.kaggle/kaggle.json
+# Or in your user profile:
+#   Windows: %USERPROFILE%\.kaggle\kaggle.json
+#   Linux/Mac: ~/.kaggle/kaggle.json
+
+# The download script will auto-detect a project-local .kaggle/kaggle.json
+# and set KAGGLE_CONFIG_DIR accordingly.
 ```
 
 ### Code Formatting

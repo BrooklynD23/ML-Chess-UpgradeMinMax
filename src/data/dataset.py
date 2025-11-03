@@ -36,10 +36,12 @@ class ChessDataset(Dataset):
             max_samples: Maximum number of samples to load (None = all)
             normalize_eval: Whether to normalize evaluations to [-1, 1] range
         """
-        self.df = pd.read_csv(csv_path)
-
-        if max_samples is not None:
-            self.df = self.df.head(max_samples)
+        # Use pandas nrows to avoid loading the entire CSV when max_samples is provided.
+        # This dramatically reduces startup time on very large Kaggle CSVs.
+        self.df = pd.read_csv(
+            csv_path,
+            nrows=max_samples if max_samples is not None else None
+        )
 
         self.fen_column = fen_column
         self.eval_column = eval_column

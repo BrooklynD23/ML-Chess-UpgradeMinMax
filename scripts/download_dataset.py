@@ -7,6 +7,7 @@ Usage:
 """
 
 import argparse
+import os
 import pandas as pd
 import chess
 import random
@@ -92,12 +93,32 @@ def create_sample_dataset(output_path: str, num_samples: int = 1000):
     return df
 
 
+def _ensure_kaggle_config_from_project_root():
+    """
+    If a project-local .kaggle/kaggle.json exists, point Kaggle SDK to it.
+
+    This allows keeping credentials inside the project directory while
+    remaining git-ignored. Users can also rely on the default
+    %USERPROFILE%/.kaggle/kaggle.json location.
+    """
+    project_root = Path(__file__).parent.parent
+    project_kaggle_dir = project_root / '.kaggle'
+    project_kaggle_json = project_kaggle_dir / 'kaggle.json'
+
+    if project_kaggle_json.exists():
+        # Respect an existing explicit setting, otherwise set it
+        os.environ.setdefault('KAGGLE_CONFIG_DIR', str(project_kaggle_dir))
+
+
 def download_kaggle_dataset(dataset_name: str, output_dir: str):
     """
     Download dataset from Kaggle.
 
     Requires kaggle API credentials to be configured.
     """
+    # Prefer project-local credentials if present
+    _ensure_kaggle_config_from_project_root()
+
     try:
         import kaggle
     except ImportError:

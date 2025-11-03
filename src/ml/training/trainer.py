@@ -248,7 +248,8 @@ class ChessModelTrainer:
                     self.best_val_loss = val_metrics['val_loss']
                     self.patience_counter = 0
                     self.save_checkpoint('best_model.pt', is_best=True)
-                    print("✓ New best model saved!")
+                    # Avoid Unicode checkmark for Windows consoles
+                    print("New best model saved!")
                 else:
                     self.patience_counter += 1
                     if self.patience_counter >= patience:

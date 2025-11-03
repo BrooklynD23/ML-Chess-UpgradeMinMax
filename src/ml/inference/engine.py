@@ -79,7 +79,10 @@ class ChessInferenceEngine:
         Returns:
             Loaded model
         """
-        checkpoint = torch.load(model_path, map_location=self.device)
+        # PyTorch 2.6 defaults torch.load(weights_only=True), which breaks
+        # loading our Trainer checkpoints that include optimizer/scheduler state
+        # and numpy scalars. Explicitly set weights_only=False for trusted files.
+        checkpoint = torch.load(model_path, map_location=self.device, weights_only=False)
 
         # Import model class
         from ..models.cnn_evaluator import CNNChessEvaluator

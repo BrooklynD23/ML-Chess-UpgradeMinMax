@@ -49,6 +49,12 @@ def parse_args():
         help='Batch size for training'
     )
     parser.add_argument(
+        '--num-workers',
+        type=int,
+        default=0,
+        help='DataLoader worker processes (use 0 on Windows to avoid hang)'
+    )
+    parser.add_argument(
         '--learning-rate',
         type=float,
         default=0.001,
@@ -113,6 +119,11 @@ def main():
 
     # Load dataset
     print("\nLoading dataset...")
+    # On Windows, large CSVs plus multiple DataLoader workers can appear to hang
+    # if spawn start method competes with heavy CPU parsing. Recommend smaller
+    # initial sample for a smoke run.
+    if args.max_samples is None and sys.platform.startswith('win'):
+        print("Hint: For faster first run on Windows, add --max-samples 10000 and --num-workers 0")
     dataset = ChessDataset(
         csv_path=args.data_path,
         max_samples=args.max_samples,
@@ -136,14 +147,14 @@ def main():
         train_dataset,
         batch_size=args.batch_size,
         shuffle=True,
-        num_workers=2,
+        num_workers=args.num_workers,
         pin_memory=True if args.device == 'cuda' else False
     )
     val_loader = DataLoader(
         val_dataset,
         batch_size=args.batch_size,
         shuffle=False,
-        num_workers=2,
+        num_workers=args.num_workers,
         pin_memory=True if args.device == 'cuda' else False
     )
 
