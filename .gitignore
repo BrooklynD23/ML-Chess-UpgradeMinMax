@@ -1,5 +1,6 @@
 # Local Kaggle credentials (do NOT commit secrets)
 .kaggle/
+kaggle.json
 
 # Python virtualenv
 venv/
@@ -19,6 +20,23 @@ Thumbs.db
 logs/
 *.log
 
-# Local data artifacts (optional - uncomment if desired)
-# data/*.zip
-# data/*.7z
+# Dataset files (users will download/generate their own)
+data/*.csv
+data/*.zip
+data/*.7z
+data/*.tar
+data/*.tar.gz
+# Keep data directory structure
+!data/.gitkeep
+
+# Model files (users will train their own)
+models/**/*.pt
+models/**/*.pth
+models/**/*.ckpt
+models/**/*.h5
+# Keep model directory structure and .gitkeep files
+!models/.gitkeep
+!models/**/.gitkeep
+!models/checkpoints/.gitkeep
+!models/production/.gitkeep
+!models/experimental/.gitkeep

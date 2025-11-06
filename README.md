@@ -37,7 +37,52 @@ A sophisticated machine learning-powered chess evaluation engine that transforms
 
 ## ⚡ Quick Start
 
-### Windows (recommended)
+### Automated Setup (Recommended)
+
+The easiest way to get started is using our automated setup script:
+
+**Windows:**
+```bash
+# Double-click setup_and_run.bat
+# OR run from command line:
+python setup_and_run.py
+```
+
+**Linux/Mac:**
+```bash
+python setup_and_run.py
+```
+
+This script will automatically:
+1. ✅ Create/activate virtual environment
+2. ✅ Install all requirements
+3. ✅ Download dataset from Kaggle (or create sample if Kaggle fails)
+4. ✅ Train the ML model
+5. ✅ Launch the GUI application
+
+**Options:**
+- `--skip-training` - Skip training, use existing model
+- `--skip-download` - Skip dataset download, use existing
+- `--use-sample` - Create sample dataset instead of downloading from Kaggle
+- `--epochs N` - Set number of training epochs (default: 50)
+- `--batch-size N` - Set batch size (default: 64)
+- `--learning-rate F` - Set learning rate (default: 0.001)
+
+**Examples:**
+```bash
+# Quick start with sample dataset (no Kaggle needed)
+python setup_and_run.py --use-sample
+
+# Skip training if you already have a trained model
+python setup_and_run.py --skip-training
+
+# Custom training parameters
+python setup_and_run.py --epochs 100 --batch-size 128
+```
+
+### Manual Setup (Windows)
+
+If you prefer to run commands manually:
 
 ```bash
 # Clone
@@ -61,6 +106,32 @@ python -m uvicorn src.api.app:app --reload
 Notes:
 - Model files are not committed to the repo. Place your trained checkpoint at `models/production/chess_evaluator.pt` for ML-powered play. Otherwise the app falls back to the built‑in heuristic.
 - If you're on PyTorch 2.6+, we explicitly load with `weights_only=False` internally.
+
+### One-page training workflow (Kaggle dataset → model → run)
+
+```bash
+# 0) From project root, inside your venv
+pip install -r requirements.txt
+
+# 1) Download data from Kaggle (requires Kaggle API setup)
+#    Put your kaggle.json in %USERPROFILE%\.kaggle or ./.kaggle/kaggle.json
+python scripts/download_dataset.py \
+  --kaggle-dataset "ronakbadhe/chess-evaluations" \
+  --output-dir data/
+
+# 2) Train the model (writes to models/production/chess_evaluator.pt by default)
+python scripts/train_model.py \
+  --data-path data/chess_evaluations.csv \
+  --epochs 50 --batch-size 64 --learning-rate 0.001
+
+# 3) Run the GUI (will show "Mode: ML-Powered" if the model loads)
+python chess_app_standalone.py
+```
+
+What to expect in the GUI:
+- The header shows the active mode: "ML-Powered" or "Traditional Heuristic".
+- A status line shows the evaluator used for the last AI move (ML vs Heuristic).
+- A candidate list displays AI move options with their evaluation scores and highlights the chosen move.
 
 ### Using the Jupyter Notebook
 
