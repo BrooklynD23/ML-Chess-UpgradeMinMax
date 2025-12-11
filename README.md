@@ -37,47 +37,56 @@ A sophisticated machine learning-powered chess evaluation engine that transforms
 
 ## ⚡ Quick Start
 
-### Automated Setup (Recommended)
+> This README now consolidates prior docs (CUDA_SETUP_GUIDE.md, QUICK_START.md, claude.md.md highlights).
 
-The easiest way to get started is using our automated setup script:
+### One-command Setup (Recommended)
 
-**Windows:**
 ```bash
-# Double-click setup_and_run.bat
-# OR run from command line:
-python setup_and_run.py
+python scripts/setup_and_run.py [--skip-training] [--skip-download] [--use-sample] [--epochs N] [--batch-size N] [--learning-rate F]
 ```
 
-**Linux/Mac:**
-```bash
-python setup_and_run.py
+### CUDA Setup (Windows, summary)
+```powershell
+# Create and activate venv
+python -m venv venv
+.\venv\Scripts\Activate.ps1
+
+# Install PyTorch with CUDA (choose your CUDA version)
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
+# or for CUDA 12.1:
+# pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+
+# Install project deps
+pip install -r requirements.txt
+
+# Verify
+python test_cuda_setup.py
 ```
+On Windows you can also double-click `setup_and_run.bat` (it delegates to the same script).
 
-This script will automatically:
-1. ✅ Create/activate virtual environment
-2. ✅ Install all requirements
-3. ✅ Download dataset from Kaggle (or create sample if Kaggle fails)
-4. ✅ Train the ML model
-5. ✅ Launch the GUI application
+The script will:
+1) Create/activate `venv`
+2) Install requirements
+3) Download or create the dataset
+4) Train the ML model (unless skipped)
+5) Launch the GUI application
 
-**Options:**
-- `--skip-training` - Skip training, use existing model
-- `--skip-download` - Skip dataset download, use existing
-- `--use-sample` - Create sample dataset instead of downloading from Kaggle
-- `--epochs N` - Set number of training epochs (default: 50)
-- `--batch-size N` - Set batch size (default: 64)
-- `--learning-rate F` - Set learning rate (default: 0.001)
+Common flags:
+- `--skip-training` — use an existing model if present
+- `--skip-download` — reuse an existing dataset
+- `--use-sample` — create a sample dataset instead of Kaggle
+- `--epochs N`, `--batch-size N`, `--learning-rate F` — training controls
 
-**Examples:**
+Examples:
 ```bash
 # Quick start with sample dataset (no Kaggle needed)
-python setup_and_run.py --use-sample
+python scripts/setup_and_run.py --use-sample
 
 # Skip training if you already have a trained model
-python setup_and_run.py --skip-training
+python scripts/setup_and_run.py --skip-training
 
 # Custom training parameters
-python setup_and_run.py --epochs 100 --batch-size 128
+python scripts/setup_and_run.py --epochs 100 --batch-size 128
 ```
 
 ### Manual Setup (Windows)
